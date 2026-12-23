@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Halo Jump blue-squares test</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 24px; background: #fafafa; color: #222; }
+  #grid { display: grid; grid-template-columns: repeat(8, 64px); gap: 6px; }
+  #grid button { width: 64px; height: 64px; border: 1px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; }
+  #grid button.on { background: #2f6fe4; border-color: #2f6fe4; }
+  p { font-size: 18px; }
+</style>
+</head>
+<body>
+<p>Hits: <b id="hits">0</b> · Misses: <b id="misses">0</b> · <span id="rate">0.0</span> per second</p>
+<div id="grid"></div>
+<script>
+  window.hits = 0; window.misses = 0;
+  const grid = document.getElementById('grid');
+  const cells = [];
+  let current = -1, started = 0;
+  for (let i = 0; i < 64; i++) {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'cell');
+    b.addEventListener('click', () => hit(i));
+    grid.appendChild(b); cells.push(b);
+  }
+  function move() {
+    if (current >= 0) { cells[current].classList.remove('on'); cells[current].setAttribute('aria-label', 'cell'); }
+    let next; do { next = Math.floor(Math.random() * 64); } while (next === current);
+    current = next;
+    cells[current].classList.add('on'); cells[current].setAttribute('aria-label', 'target');
+  }
+  function hit(i) {
+    if (!started) started = performance.now();
+    if (i === current) { window.hits++; move(); } else { window.misses++; }
+    document.getElementById('hits').textContent = window.hits;
+    document.getElementById('misses').textContent = window.misses;
+    const s = (performance.now() - started) / 1000;
+    document.getElementById('rate').textContent = s > 0 ? (window.hits / s).toFixed(1) : '0.0';
+  }
+  move();
+</script>
+</body>
+</html>
